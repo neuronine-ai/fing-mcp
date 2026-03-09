@@ -1,0 +1,4 @@
+{
+  "apiKey": "your-fing-api-key-here",
+  "baseUrl": "http://localhost:49090/1"
+}
