@@ -54,6 +54,16 @@ describe("FingClient", () => {
       const client = new FingClient(mockConfig);
       await expect(client.getDevices()).rejects.toThrow("Unauthorized");
     });
+
+    it("throws a clear error when response is not valid JSON", async () => {
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: () => Promise.reject(new SyntaxError("Unexpected token")),
+      } as Response);
+
+      const client = new FingClient(mockConfig);
+      await expect(client.getDevices()).rejects.toThrow("invalid JSON");
+    });
   });
 
   describe("getPeople", () => {
