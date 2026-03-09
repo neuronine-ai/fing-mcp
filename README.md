@@ -32,7 +32,7 @@ Works with any Fing monitoring agent: **Fing Desktop**, **Fing Agent**, or **Fin
 ## Installation
 
 ```bash
-git clone https://github.com/your-username/fing-mcp.git
+git clone https://github.com/neuronine-ai/fing-mcp.git
 cd fing-mcp
 npm install
 npm run build
