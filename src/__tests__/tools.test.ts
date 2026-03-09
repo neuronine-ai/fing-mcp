@@ -42,6 +42,7 @@ describe("tools", () => {
       const tools = createTools(client);
       const result = await tools.get_devices({});
       expect(result.devices).toHaveLength(2);
+      expect(client.getDevices).toHaveBeenCalledOnce();
     });
   });
 
@@ -51,6 +52,7 @@ describe("tools", () => {
       const tools = createTools(client);
       const result = await tools.get_people({});
       expect(result.people).toHaveLength(2);
+      expect(client.getPeople).toHaveBeenCalledOnce();
     });
   });
 
@@ -78,6 +80,12 @@ describe("tools", () => {
       expect(result.found).toBe(false);
       expect(result.online).toBe(false);
     });
+
+    it("throws when neither name nor mac is provided", async () => {
+      const client = makeMockClient();
+      const tools = createTools(client);
+      await expect(tools.is_device_online({})).rejects.toThrow("requires either");
+    });
   });
 
   describe("who_is_home", () => {
@@ -87,6 +95,26 @@ describe("tools", () => {
       const result = await tools.who_is_home({});
       expect(result.people).toHaveLength(1);
       expect(result.people[0].contactInfo.displayName).toBe("Steve");
+    });
+
+    it("excludes contacts with no currentState", async () => {
+      const clientWithUndefined = {
+        getDevices: vi.fn().mockResolvedValue(mockDevicesResult),
+        getPeople: vi.fn().mockResolvedValue({
+          ...mockPeopleResult,
+          people: [
+            ...mockPeopleResult.people,
+            {
+              stateChangeTime: "2026-03-08T00:00:00.000Z",
+              contactInfo: { contactId: "zzz", displayName: "Unknown", contactType: "GUEST" },
+              // no currentState
+            },
+          ],
+        }),
+      } as unknown as FingClient;
+      const tools = createTools(clientWithUndefined);
+      const result = await tools.who_is_home({});
+      expect(result.people).toHaveLength(1); // only Steve (ONLINE)
     });
   });
 });

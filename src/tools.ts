@@ -24,6 +24,9 @@ export function createTools(client: FingClient) {
     },
 
     async is_device_online(args: IsDeviceOnlineInput): Promise<IsDeviceOnlineResult> {
+      if (!args.name && !args.mac) {
+        throw new Error("is_device_online requires either 'name' or 'mac'");
+      }
       const { devices } = await client.getDevices();
       const device = devices.find((d) => {
         if (args.mac) return d.mac.toLowerCase() === args.mac.toLowerCase();
