@@ -1,0 +1,293 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Fing Local API",
+    "summary": "The Fing Local API is a free, locally-published HTTP API designed to allow integration of Fing monitoring  agents (such as Fing Desktop, Fing Agent, and Fingbox) into custom workflows. This API provides real-time information  on network devices and their presence on the local network. Users can leverage this API to retrieve device data such  as network status, connection history, and detailed device information for use in monitoring, automation, or analytics systems.",
+    "description": "The **Fing Local API** offers a powerful and free solution for integrating Fing’s network monitoring capabilities into  custom workflows by publishing a local HTTP API on any device running a Fing monitoring agent. Whether you are using **Fing Desktop,  Fing Agent, or Fingbox** , the API provides access to rich, real-time data about the devices connected to your local network.  The API delivers information on the **presence, status, and historical behavior** of devices, including key details such as IP addresses,  MAC addresses, connection times, and device types. This allows developers and system administrators to create **automated monitoring and  network management solutions** without relying on external services.  For example, you can monitor when devices join or leave the network, analyze network health, or trigger custom alerts based on the  status of critical devices. By leveraging the Fing Local API, you can integrate network monitoring data into your own applications, dashboards, or IoT workflows  to ensure maximum visibility and control over local etwork activity. ",
+    "termsOfService": "https://www.fing.com/fing-terms-of-service/",
+    "contact": {
+      "email": "support@fing.com"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": "https://www.fing.com/fing-terms-of-service/"
+    },
+    "version": "1.1.0"
+  },
+  "externalDocs": {
+    "description": "Find out more about Fing for Developers",
+    "url": "https://www.fing.com/"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:49090/1/"
+    }
+  ],
+  "paths": {
+    "/devices": {
+      "get": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "List devices",
+        "operationId": "devices",
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevicesResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {}
+          },
+          "401": {
+            "description": "Unauthorized - invalid API key",
+            "content": {}
+          },
+          "503": {
+            "description": "Service error",
+            "content": {}
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/people": {
+      "get": {
+        "tags": [
+          "people"
+        ],
+        "summary": "List of persons",
+        "operationId": "people",
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeopleResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {}
+          },
+          "401": {
+            "description": "Unauthorized - invalid API key",
+            "content": {}
+          },
+          "503": {
+            "description": "Service error",
+            "content": {}
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DevicesResult": {
+        "required": [
+          "devices",
+          "networkId"
+        ],
+        "type": "object",
+        "properties": {
+          "networkId": {
+            "type": "string",
+            "description": "Identifier of the current network",
+            "example": "wifi-12345812839223"
+          },
+          "devices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Device"
+            }
+          }
+        }
+      },
+      "Device": {
+        "required": [
+          "ip",
+          "mac",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "mac": {
+            "type": "string",
+            "description": "MAC address",
+            "example": "00:11:22:33:44:55"
+          },
+          "ip": {
+            "type": "array",
+            "description": "IP addresses",
+            "items": {
+              "type": "string",
+              "example": "192.168.0.1"
+            }
+          },
+          "state": {
+            "type": "string",
+            "description": "Device state: UP or DOWN",
+            "example": "UP"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the device",
+            "example": "Bedroom Chromecast"
+          },
+          "type": {
+            "type": "string",
+            "description": "Type of the device",
+            "example": "STREAMING_DONGLE"
+          },
+          "make": {
+            "type": "string",
+            "description": "Brand of the device",
+            "example": "Google"
+          },
+          "model": {
+            "type": "string",
+            "description": "Model of the device",
+            "example": "Chromecast"
+          },
+          "contactId": {
+            "type": "string",
+            "description": "Optional reference to the Contact that owns the device",
+            "example": "67363e09-5ad6-40d0-883f-3e17254eec7a"
+          },
+          "first_seen": {
+            "type": "string",
+            "description": "First seen time in ISO 8601 format",
+            "format": "date-time",
+            "example": "2020-04-24T12:54:21.634Z"
+          },
+          "last_changed": {
+            "type": "string",
+            "description": "Last changed time in ISO 8601 format",
+            "format": "date-time",
+            "example": "2020-06-11T12:01:23.164Z"
+          }
+        }
+      },
+      "PeopleResult": {
+        "required": [
+          "lastChangeTime",
+          "networkId",
+          "people"
+        ],
+        "type": "object",
+        "properties": {
+          "networkId": {
+            "type": "string",
+            "description": "Identifier of the current network",
+            "example": "wifi-12345812839223"
+          },
+          "lastChangeTime": {
+            "type": "string",
+            "description": "Last time the contacts were updated, in ISO 8601 format",
+            "format": "date-time",
+            "example": "2020-04-24T12:54:21.634Z"
+          },
+          "people": {
+            "type": "array",
+            "description": "List of contacts that have been defined for this network",
+            "items": {
+              "$ref": "#/components/schemas/Contact"
+            }
+          }
+        }
+      },
+      "Contact": {
+        "required": [
+          "contactInfo",
+          "stateChangeTime"
+        ],
+        "type": "object",
+        "properties": {
+          "stateChangeTime": {
+            "type": "string",
+            "description": "Last time this contact online/offline state was updated, in ISO 8601 format",
+            "format": "date-time",
+            "example": "2020-04-24T12:54:21.634Z"
+          },
+          "contactInfo": {
+            "type": "object",
+            "properties": {},
+            "description": "Human-readable details of the contact"
+          },
+          "currentState": {
+            "type": "string",
+            "description": "The current state of the user. Can be ONLINE or OFFLINE. Missing if no presence device was assigned",
+            "example": "ONLINE"
+          },
+          "presenceDeviceDetails": {
+            "type": "object",
+            "properties": {},
+            "description": "Details of the presence device being used"
+          }
+        }
+      },
+      "ContactInfo": {
+        "required": [
+          "contactId",
+          "contactType",
+          "displayName"
+        ],
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "description": "Unique identifier of the user",
+            "format": "uuid",
+            "example": "67363e09-5ad6-40d0-883f-3e17254eec7a"
+          },
+          "displayName": {
+            "type": "string",
+            "description": "Human-readable name of the user",
+            "example": "Elenore"
+          },
+          "contactType": {
+            "type": "string",
+            "description": "A category assigned to the user",
+            "example": "COLLEAGUE"
+          },
+          "pictureImageData": {
+            "type": "string",
+            "description": "Image encoded in BASE64 format"
+          },
+          "pictureURL": {
+            "type": "string",
+            "description": "URL of the picture image",
+            "example": "https://randomuser.me/api/portraits/women/47.jpg"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "name": "auth",
+        "in": "query"
+      }
+    }
+  }
+}

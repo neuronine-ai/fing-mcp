@@ -1,8 +1,11 @@
 {
   "name": "fing-mcp",
   "version": "1.0.0",
+  "description": "MCP server for the Fing Local API — query network devices and presence from Claude",
   "type": "module",
   "main": "dist/index.js",
+  "keywords": ["mcp", "fing", "network", "home-automation", "presence", "claude"],
+  "license": "MIT",
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
