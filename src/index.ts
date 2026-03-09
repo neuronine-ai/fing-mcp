@@ -9,8 +9,15 @@ import { createTools } from "./tools.js";
 import type { FingConfig } from "./types.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const configPath = resolve(__dirname, "../config.json");
-const config: FingConfig = JSON.parse(readFileSync(configPath, "utf-8"));
+
+let config: FingConfig;
+try {
+  const configPath = resolve(__dirname, "../config.json");
+  config = JSON.parse(readFileSync(configPath, "utf-8"));
+} catch (err) {
+  process.stderr.write(`Failed to load config.json: ${err instanceof Error ? err.message : err}\n`);
+  process.exit(1);
+}
 
 const client = new FingClient(config);
 const tools = createTools(client);
@@ -21,13 +28,21 @@ const server = new McpServer({
 });
 
 server.tool("get_devices", "List all devices on the network with their status, IPs, name, and type", {}, async () => {
-  const result = await tools.get_devices({});
-  return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+  try {
+    const result = await tools.get_devices({});
+    return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+  } catch (err) {
+    return { content: [{ type: "text", text: `Error: ${err instanceof Error ? err.message : String(err)}` }] };
+  }
 });
 
 server.tool("get_people", "List all contacts/people and their online/offline presence state", {}, async () => {
-  const result = await tools.get_people({});
-  return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+  try {
+    const result = await tools.get_people({});
+    return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+  } catch (err) {
+    return { content: [{ type: "text", text: `Error: ${err instanceof Error ? err.message : String(err)}` }] };
+  }
 });
 
 server.tool(
@@ -38,14 +53,22 @@ server.tool(
     mac: z.string().optional().describe("Device MAC address (e.g. 00:11:22:33:44:55)"),
   },
   async (args) => {
-    const result = await tools.is_device_online(args);
-    return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    try {
+      const result = await tools.is_device_online(args);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    } catch (err) {
+      return { content: [{ type: "text", text: `Error: ${err instanceof Error ? err.message : String(err)}` }] };
+    }
   }
 );
 
 server.tool("who_is_home", "Return only the people/contacts currently marked as ONLINE", {}, async () => {
-  const result = await tools.who_is_home({});
-  return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+  try {
+    const result = await tools.who_is_home({});
+    return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+  } catch (err) {
+    return { content: [{ type: "text", text: `Error: ${err instanceof Error ? err.message : String(err)}` }] };
+  }
 });
 
 const transport = new StdioServerTransport();
