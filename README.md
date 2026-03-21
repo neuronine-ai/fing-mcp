@@ -114,6 +114,12 @@ config.example.json  # Copy to config.json and add your API key
 openapi.json         # Fing Local API OpenAPI spec (v1.1.0, reference)
 ```
 
+## Known Issues
+
+### Fing API HTTP compliance
+
+The Fing Local API returns HTTP responses with invalid header characters. Node.js's native `fetch` (which uses a strict HTTP parser) rejects these with `HPE_INVALID_HEADER_TOKEN`, even though tools like `curl` work fine. This server uses Node's `http.request` with `insecureHTTPParser: true` to work around the issue. If you fork this project and switch to `fetch` or `axios`, you will likely hit the same problem.
+
 ## License
 
 MIT

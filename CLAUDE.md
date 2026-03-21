@@ -47,10 +47,14 @@ openapi.json       # Fing Local API spec v1.1.0 (reference only)
 
 ## Key Patterns
 
-- `FingClient.request<T>()` — private generic that builds URL, wraps fetch + JSON parse in try/catch, accepts optional validator fn
+- `FingClient.request<T>()` — private generic that builds URL, uses Node `http`/`https` with `insecureHTTPParser: true` (see note below), wraps JSON parse in try/catch, accepts optional validator fn
 - `createTools(client)` — factory returns all tool handlers; easy to mock in tests
 - Config loaded in `index.ts` with try/catch → `process.stderr.write` + `process.exit(1)` on failure
 - All MCP tool handlers catch errors and return them as text content blocks (never propagate)
+
+## Why `http.request` Instead of `fetch`
+
+The Fing Local API returns HTTP responses with invalid header characters that violate the HTTP/1.1 spec (`HPE_INVALID_HEADER_TOKEN`). Node's native `fetch` (undici) is strict and rejects these. We use `http.request` with `insecureHTTPParser: true` to tolerate the non-compliant headers. `curl` works fine because it's more lenient — this only affects Node.js clients. Do NOT switch back to `fetch` without verifying Fing has fixed their HTTP headers.
 
 ## Adding a New Tool
 
