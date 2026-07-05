@@ -4,7 +4,14 @@
   "description": "MCP server for the Fing Local API — query network devices and presence from Claude",
   "type": "module",
   "main": "dist/index.js",
-  "keywords": ["mcp", "fing", "network", "home-automation", "presence", "claude"],
+  "keywords": [
+    "mcp",
+    "fing",
+    "network",
+    "home-automation",
+    "presence",
+    "claude"
+  ],
   "license": "MIT",
   "scripts": {
     "build": "tsc",
@@ -20,7 +27,7 @@
   "devDependencies": {
     "@types/node": "^22.0.0",
     "ts-node": "^10.9.0",
-    "typescript": "^5.6.0",
+    "typescript": "^5.9.3",
     "vitest": "^2.0.0"
   }
 }
